@@ -1,7 +1,11 @@
 mod iq;
 mod modulation;
 
-use crate::modulation::qpsk_modulate;
+use crate::modulation::{
+    qpsk_modulate,
+    qpsk_demodulate,
+    qpsk_demodulate_min_distance,
+};
 
 fn message_to_bits(message: &str) -> Vec<u8> {
     let mut bit: Vec<u8> = Vec::with_capacity(message.len() * 8);
@@ -26,10 +30,27 @@ fn bits_to_message(bits: &[u8]) -> String {
 }
 
 fn main() {
-    let bits = vec![0, 0, 0, 1, 1, 1, 1, 0];
-    let symbols = qpsk_modulate(&bits);
+    let message = "Hello RustRadio";
 
-    println!("Bits: {:?}", bits);
-    println!("Symbols: {:#?}", symbols);
+    // Transmitter
+    let tx_bits = message_to_bits(message);
+    let tx_symbols = qpsk_modulate(&tx_bits);
 
+    // Receiver
+    let rx_bits = qpsk_demodulate(&tx_symbols);
+    let rx_bits_min = qpsk_demodulate_min_distance(&tx_symbols);
+
+    let rx_message = bits_to_message(&rx_bits);
+
+    // Verify correctness
+    assert_eq!(tx_bits, rx_bits);
+    assert_eq!(tx_bits, rx_bits_min);
+    assert_eq!(message, rx_message);
+
+    // Results
+    println!("Transmitted: {}", message);
+    println!("Received:    {}", rx_message);
+    println!("Total bits:  {}", tx_bits.len());
+    println!("IQ symbols:  {}", tx_symbols.len());
+    println!("Loopback test PASSED");
 }

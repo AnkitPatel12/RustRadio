@@ -21,7 +21,7 @@ pub fn qpsk_modulate(bits: &[u8]) -> Vec<IQ> {
 
 pub fn qpsk_demodulate(symbols: &[IQ]) -> Vec<u8> {
     // Sign-based detection
-    let demod: Vec<u8> = Vec::with_capacity(symbols.len() * 2);
+    let mut demod: Vec<u8> = Vec::with_capacity(symbols.len() * 2);
     for iq in symbols {
       demod.push(if iq.q < 0.0 { 1 } else { 0 });
       demod.push(if iq.i < 0.0 { 1 } else { 0 });
@@ -40,7 +40,7 @@ pub fn qpsk_demodulate_min_distance(symbols: &[IQ]) -> Vec<u8> {
         (IQ { i:  A, q: -A }, [1, 0]),
     ];
     
-    let demod: Vec<u8> = Vec::with_capacity(symbols.len() * 2);
+    let mut demod: Vec<u8> = Vec::with_capacity(symbols.len() * 2);
     
     for iq in symbols {
         let mut min_distance = f64::INFINITY;
