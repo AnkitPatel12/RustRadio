@@ -1,6 +1,9 @@
 mod iq;
 mod modulation;
 mod channel;
+mod measurements;
+
+use crate::measurements::bit_error_rate;
 
 use crate::modulation::{
     qpsk_modulate,
@@ -31,7 +34,7 @@ fn bits_to_message(bits: &[u8]) -> String {
         }
         bytes.push(byte);
     }
-    String::from_utf8(bytes).unwrap()
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 
 fn main() {
@@ -55,4 +58,8 @@ fn main() {
     println!("Transmitted: {}", message);
     println!("Received:    {}", rx_message);
     println!("Bits match:  {}", tx_bits == rx_bits);
+    let ber = bit_error_rate(&tx_bits, &rx_bits);
+
+    println!("BER: {:.6}", ber);
+    println!("BER percentage: {:.2}%", ber * 100.0);
 }
