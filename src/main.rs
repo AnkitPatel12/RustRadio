@@ -1,10 +1,15 @@
 mod iq;
 mod modulation;
+mod channel;
 
 use crate::modulation::{
     qpsk_modulate,
     qpsk_demodulate,
     qpsk_demodulate_min_distance,
+};
+
+use crate::channel::{
+    add_awgn
 };
 
 fn message_to_bits(message: &str) -> Vec<u8> {
@@ -36,21 +41,18 @@ fn main() {
     let tx_bits = message_to_bits(message);
     let tx_symbols = qpsk_modulate(&tx_bits);
 
+    // Channel
+    let rx_symbols = add_awgn(&tx_symbols, 1.5);
+
     // Receiver
-    let rx_bits = qpsk_demodulate(&tx_symbols);
-    let rx_bits_min = qpsk_demodulate_min_distance(&tx_symbols);
+    let rx_bits = qpsk_demodulate(&rx_symbols);
+    let rx_bits_min = qpsk_demodulate_min_distance(&rx_symbols);
+
+    assert_eq!(rx_bits, rx_bits_min);
 
     let rx_message = bits_to_message(&rx_bits);
 
-    // Verify correctness
-    assert_eq!(tx_bits, rx_bits);
-    assert_eq!(tx_bits, rx_bits_min);
-    assert_eq!(message, rx_message);
-
-    // Results
     println!("Transmitted: {}", message);
     println!("Received:    {}", rx_message);
-    println!("Total bits:  {}", tx_bits.len());
-    println!("IQ symbols:  {}", tx_symbols.len());
-    println!("Loopback test PASSED");
+    println!("Bits match:  {}", tx_bits == rx_bits);
 }
