@@ -3,7 +3,10 @@ mod modulation;
 mod channel;
 mod measurements;
 
-use crate::measurements::bit_error_rate;
+use crate::measurements::{
+    bit_error_rate,
+    evm,
+};
 
 use crate::modulation::{
     qpsk_modulate,
@@ -62,4 +65,8 @@ fn main() {
 
     println!("BER: {:.6}", ber);
     println!("BER percentage: {:.2}%", ber * 100.0);
+    let evm_value = evm(&tx_symbols, &rx_symbols);
+
+    println!("EVM: {:.2}%", evm_value * 100.0);
+    println!("EVM (dB): {:.2} dB", 20.0 * evm_value.log10());
 }
